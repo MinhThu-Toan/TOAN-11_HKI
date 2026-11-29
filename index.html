@@ -107,37 +107,68 @@
         <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-6">
           <div class="space-y-5">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">Thông tin thí sinh</h2>
-              <p class="text-sm text-slate-500 mt-1">Nhập thông tin (không bắt buộc) để lưu trên phiếu điểm và lịch sử ôn tập.</p>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-slate-900">Thông tin thí sinh</h2>
+                <span class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Bắt buộc</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-1">Vui lòng điền đầy đủ Họ tên và Lớp để hệ thống ghi nhận kết quả cho giáo viên.</p>
+            </div>
+
+            <!-- Validation Warning Box -->
+            <div id="start-form-error" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm text-rose-700 font-medium flex items-start gap-2.5">
+              <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <span id="start-form-error-text">Vui lòng nhập đầy đủ thông tin trước khi bắt đầu.</span>
             </div>
 
             <div class="space-y-4">
               <div>
-                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Họ và tên học sinh</label>
+                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Họ và tên thí sinh <span class="text-rose-600">*</span>
+                </label>
                 <input
                   id="student-name"
                   type="text"
+                  required
+                  minlength="2"
                   placeholder="Ví dụ: Nguyễn Minh Anh"
                   class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-600/30 focus:border-navy-700 transition"
                 />
               </div>
 
               <div>
-                <label for="student-id" class="block text-sm font-semibold text-slate-700 mb-1.5">Lớp / Số báo danh</label>
+                <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Lớp <span class="text-rose-600">*</span>
+                </label>
                 <input
-                  id="student-id"
+                  id="student-class"
                   type="text"
-                  placeholder="Ví dụ: 11A1 — SBD 025"
+                  list="class-suggestions"
+                  required
+                  placeholder="Chọn hoặc nhập lớp (VD: 11A1)"
                   class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-600/30 focus:border-navy-700 transition"
                 />
+                <datalist id="class-suggestions">
+                  <option value="11A1"></option>
+                  <option value="11A2"></option>
+                  <option value="11A3"></option>
+                  <option value="11A4"></option>
+                  <option value="11A5"></option>
+                  <option value="11A6"></option>
+                  <option value="11A7"></option>
+                  <option value="11A8"></option>
+                  <option value="11A9"></option>
+                  <option value="11A10"></option>
+                </datalist>
               </div>
 
               <!-- Toggle Shuffle -->
               <div class="pt-2">
                 <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-navy-300 transition">
                   <div>
-                    <div class="text-sm font-semibold text-slate-800">Xáo trộn thứ tự câu hỏi</div>
-                    <div class="text-xs text-slate-500 mt-0.5">Đảo ngẫu nhiên câu hỏi trong từng phần</div>
+                    <div class="text-sm font-semibold text-slate-800">Xáo trộn thứ tự câu hỏi trong từng phần</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Đảo ngẫu nhiên vị trí câu hỏi khi vào làm bài</div>
                   </div>
                   <div class="relative shrink-0">
                     <input id="shuffle-toggle" type="checkbox" class="sr-only peer" />
@@ -154,7 +185,7 @@
             type="button"
             class="w-full py-3.5 px-6 rounded-2xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-navy-800/25 flex items-center justify-center gap-2.5 transition"
           >
-            <span>Bắt đầu làm bài</span>
+            <span>Bắt đầu làm bài (90 phút)</span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
@@ -342,8 +373,8 @@
 
               <!-- Review Status Filter (Only visible in Review Mode) -->
               <div id="review-status-filters" class="hidden flex flex-wrap items-center gap-1.5 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100 w-full sm:w-auto">
-                <button data-status="all" class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Tất cả</button>
-                <button data-status="wrong" class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Sai / chưa trọn điểm</button>
+                <button data-status="all" class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Tất cả câu hỏi</button>
+                <button data-status="wrong" class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Chỉ xem câu làm sai &amp; chưa làm</button>
                 <button data-status="correct" class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Câu đúng</button>
               </div>
             </div>
@@ -498,527 +529,16 @@
       'use strict';
 
       // =====================================================================
-      // HELPER: HTML TABLES & SVG DIAGRAM FOR QUESTIONS
-      // =====================================================================
-
-      /**
-       * Generates a clean, responsive HTML data table for grouped frequency data.
-       */
-      function buildFrequencyTable(row1Label, headers, row2Label, values) {
-        const thCells = headers
-          .map(
-            (h) =>
-              `<th class="px-3 py-2 text-center font-semibold text-navy-900 border border-slate-300 bg-navy-50/70 whitespace-nowrap">${h}</th>`
-          )
-          .join('');
-        const tdCells = values
-          .map(
-            (v) =>
-              `<td class="px-3 py-2 text-center font-medium text-slate-800 border border-slate-300 bg-white">${v}</td>`
-          )
-          .join('');
-
-        return `
-          <div class="my-3.5 overflow-x-auto rounded-xl border border-slate-300">
-            <table class="w-full text-xs sm:text-sm border-collapse">
-              <tbody>
-                <tr>
-                  <th class="px-3 py-2 text-left font-bold text-white bg-navy-800 border border-slate-300 whitespace-nowrap">${row1Label}</th>
-                  ${thCells}
-                </tr>
-                <tr>
-                  <th class="px-3 py-2 text-left font-bold text-navy-950 bg-slate-100 border border-slate-300 whitespace-nowrap">${row2Label}</th>
-                  ${tdCells}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
-
-      /**
-       * Exact inline SVG diagram for Part III, Question 1 (8m x 8m right isosceles staircase).
-       * Scale: 1m = 40px. Right angle at (60, 340), top vertex at (60, 20), right vertex at (380, 340).
-       */
-      const STAIRCASE_SVG = `
-        <div class="my-4 flex justify-center">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 w-full max-w-md flex justify-center">
-            <svg viewBox="0 0 410 400" class="w-full max-w-[330px] h-auto" role="img" aria-label="Hình vẽ tam giác vuông cân cạnh 8m chứa các hình vuông (1), (2), (3), (4)">
-              <defs>
-                <marker id="arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 10 1 L 0 5 L 10 9 z" fill="#334155" />
-                </marker>
-                <marker id="arrow-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
-                </marker>
-              </defs>
-
-              <!-- Outer Right Isosceles Triangle (8m x 8m) -->
-              <polygon points="60,20 60,340 380,340" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
-
-              <!-- Square (1): 4m x 4m (160x160) -->
-              <rect x="60" y="180" width="160" height="160" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.6" />
-              <text x="140" y="266" text-anchor="middle" font-size="18" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(1)</text>
-
-              <!-- Squares (2): 2m x 2m (80x80) -->
-              <rect x="60" y="100" width="80" height="80" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.6" />
-              <text x="100" y="146" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(2)</text>
-
-              <rect x="220" y="260" width="80" height="80" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.6" />
-              <text x="260" y="306" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(2)</text>
-
-              <!-- Squares (3): 1m x 1m (40x40) -->
-              <rect x="60" y="60" width="40" height="40" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4" />
-              <text x="80" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(3)</text>
-
-              <rect x="300" y="300" width="40" height="40" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4" />
-              <text x="320" y="325" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(3)</text>
-
-              <!-- Squares (4): 0.5m x 0.5m (20x20) -->
-              <rect x="60" y="40" width="20" height="20" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2" />
-              <text x="70" y="53.5" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(4)</text>
-
-              <rect x="340" y="320" width="20" height="20" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2" />
-              <text x="350" y="333.5" text-anchor="middle" font-size="9" font-weight="600" fill="#0f172a" font-family="Inter, sans-serif">(4)</text>
-
-              <!-- Re-stroke hypotenuse crisply on top -->
-              <line x1="60" y1="20" x2="380" y2="340" stroke="#0f172a" stroke-width="1.8" />
-
-              <!-- Left Dimension Arrow (8 m) -->
-              <line x1="36" y1="23" x2="36" y2="337" stroke="#334155" stroke-width="1.4" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
-              <text x="15" y="185" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b" font-family="Inter, sans-serif">8 m</text>
-
-              <!-- Bottom Dimension Arrow (8 m) -->
-              <line x1="63" y1="364" x2="377" y2="364" stroke="#334155" stroke-width="1.4" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
-              <text x="220" y="388" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b" font-family="Inter, sans-serif">8 m</text>
-            </svg>
-          </div>
-        </div>
-      `;
-
-      // Reusable frequency tables
-      const TABLE_MATH_SCORES = buildFrequencyTable(
-        'Khoảng điểm',
-        ['$[6,5;\\,7)$', '$[7;\\,7,5)$', '$[7,5;\\,8)$', '$[8;\\,8,5)$', '$[8,5;\\,9)$', '$[9;\\,9,5)$', '$[9,5;\\,10)$'],
-        'Tần số',
-        ['8', '10', '16', '24', '13', '7', '4']
-      );
-
-      const TABLE_RUNNING_500M = buildFrequencyTable(
-        'Thành tích (giây)',
-        ['$[8;\\,9)$', '$[9;\\,10)$', '$[10;\\,11)$', '$[11;\\,12)$', '$[12;\\,13)$', '$[13;\\,14)$'],
-        'Tần số',
-        ['2', '5', '9', '4', '3', '5']
-      );
-
-      const TABLE_PART2_Q3 = buildFrequencyTable(
-        'Nhóm',
-        ['$[30;\\,40)$', '$[40;\\,50)$', '$[50;\\,60)$', '$[60;\\,70)$', '$[70;\\,80)$', '$[80;\\,90)$'],
-        'Tần số',
-        ['2', '10', '16', '8', '2', '2']
-      );
-
-      const TABLE_INTERNET = buildFrequencyTable(
-        'Thời gian (phút)',
-        ['$[9,5;\\,12,5)$', '$[12,5;\\,15,5)$', '$[15,5;\\,18,5)$', '$[18,5;\\,21,5)$', '$[21,5;\\,24,5)$'],
-        'Số học sinh',
-        ['3', '12', '15', '24', '2']
-      );
-
-      const TABLE_SALARY = buildFrequencyTable(
-        'Lương tháng (triệu đồng)',
-        ['$[6;\\,8)$', '$[8;\\,10)$', '$[10;\\,12)$', '$[12;\\,14)$'],
-        'Số nhân viên',
-        ['3', '6', '8', '7']
-      );
-
-      // =====================================================================
-      // COMPLETE EXAM DATA (22 QUESTIONS — ALL USING String.raw FOR LATEX)
-      // =====================================================================
-      const EXAM_DATA = [
-        // ------------------ PHẦN I: 12 CÂU TRẮC NGHIỆM ------------------
-        {
-          id: 'p1_q1',
-          part: 1,
-          origNum: 1,
-          prompt: String.raw`Tập xác định của hàm số $y = 1 + \sin x$ là`,
-          options: [
-            { key: 'A', text: String.raw`$\mathbb{R} \setminus \{k\pi, k \in \mathbb{Z}\}$` },
-            { key: 'B', text: String.raw`$\mathbb{R}$` },
-            { key: 'C', text: String.raw`$\mathbb{R} \setminus \left\{\dfrac{\pi}{2} + k\pi, k \in \mathbb{Z}\right\}$` },
-            { key: 'D', text: String.raw`$\mathbb{R} \setminus \left\{-\dfrac{\pi}{2} + k2\pi, k \in \mathbb{Z}\right\}$` },
-          ],
-          correct: 'B',
-          solution: String.raw`Hàm số $y = \sin x$ xác định với mọi $x \in \mathbb{R}$, do đó tập xác định của hàm số $y = 1 + \sin x$ là $D = \mathbb{R}$.<br/><strong>Chọn B.</strong>`,
-        },
-        {
-          id: 'p1_q2',
-          part: 1,
-          origNum: 2,
-          prompt: String.raw`Phương trình $\sin x = -\dfrac{1}{\sqrt{2}}$ có các nghiệm là`,
-          options: [
-            { key: 'A', text: String.raw`$\left[\begin{aligned} x &= \dfrac{\pi}{4} + k2\pi \\ x &= \dfrac{5\pi}{4} + k2\pi \end{aligned}\right.\ (k \in \mathbb{Z})$` },
-            { key: 'B', text: String.raw`$\left[\begin{aligned} x &= -\dfrac{\pi}{4} + k2\pi \\ x &= -\dfrac{5\pi}{4} + k2\pi \end{aligned}\right.\ (k \in \mathbb{Z})$` },
-            { key: 'C', text: String.raw`$\left[\begin{aligned} x &= -\dfrac{\pi}{4} + k2\pi \\ x &= \dfrac{5\pi}{4} + k2\pi \end{aligned}\right.\ (k \in \mathbb{Z})$` },
-            { key: 'D', text: String.raw`$\left[\begin{aligned} x &= \dfrac{\pi}{4} + k2\pi \\ x &= -\dfrac{5\pi}{4} + k2\pi \end{aligned}\right.\ (k \in \mathbb{Z})$` },
-          ],
-          correct: 'C',
-          solution: String.raw`Ta có $\sin x = -\dfrac{1}{\sqrt{2}} = \sin\left(-\dfrac{\pi}{4}\right) \Leftrightarrow \left[\begin{aligned} x &= -\dfrac{\pi}{4} + k2\pi \\ x &= \pi - \left(-\dfrac{\pi}{4}\right) + k2\pi = \dfrac{5\pi}{4} + k2\pi \end{aligned}\right.\ (k \in \mathbb{Z})$.<br/><strong>Chọn C.</strong>`,
-        },
-        {
-          id: 'p1_q3',
-          part: 1,
-          origNum: 3,
-          prompt: String.raw`Dãy số nào sau đây là một cấp số cộng?`,
-          options: [
-            { key: 'A', text: String.raw`$2;\ 4;\ 6;\ 8;\ 10$.` },
-            { key: 'B', text: String.raw`$1;\ 2;\ 4;\ 8;\ 16$.` },
-            { key: 'C', text: String.raw`$1;\ 3;\ 6;\ 10;\ 15$.` },
-            { key: 'D', text: String.raw`$-1;\ 1;\ -1;\ 1;\ -1$.` },
-          ],
-          correct: 'A',
-          solution: String.raw`Dãy $2;\ 4;\ 6;\ 8;\ 10$ có hiệu hai số hạng liên tiếp không đổi bằng $2$, nên là một cấp số cộng với công sai $d = 2$.<br/><strong>Chọn A.</strong>`,
-        },
-        {
-          id: 'p1_q4',
-          part: 1,
-          origNum: 4,
-          prompt: String.raw`Giới hạn $\lim \dfrac{3n - 1}{n + 5}$ bằng`,
-          options: [
-            { key: 'A', text: String.raw`$3$.` },
-            { key: 'B', text: String.raw`$-3$.` },
-            { key: 'C', text: String.raw`$-\dfrac{1}{5}$.` },
-            { key: 'D', text: String.raw`$5$.` },
-          ],
-          correct: 'A',
-          solution: String.raw`Chia cả tử và mẫu cho $n$: $\lim \dfrac{3n - 1}{n + 5} = \lim \dfrac{3 - \frac{1}{n}}{1 + \frac{5}{n}} = \dfrac{3 - 0}{1 + 0} = 3$.<br/><strong>Chọn A.</strong>`,
-        },
-        {
-          id: 'p1_q5',
-          part: 1,
-          origNum: 5,
-          prompt: String.raw`Giới hạn $\lim_{x \to -\infty} (3x^3 - 5x^2 + 7)$ bằng`,
-          options: [
-            { key: 'A', text: String.raw`$+\infty$.` },
-            { key: 'B', text: String.raw`$-\infty$.` },
-            { key: 'C', text: String.raw`$3$.` },
-            { key: 'D', text: String.raw`$0$.` },
-          ],
-          correct: 'B',
-          solution: String.raw`Ta có $\lim_{x \to -\infty} (3x^3 - 5x^2 + 7) = \lim_{x \to -\infty} x^3\left(3 - \dfrac{5}{x} + \dfrac{7}{x^3}\right) = -\infty$ vì $\lim_{x \to -\infty} x^3 = -\infty$ và $\lim_{x \to -\infty}\left(3 - \dfrac{5}{x} + \dfrac{7}{x^3}\right) = 3 > 0$.<br/><strong>Chọn B.</strong>`,
-        },
-        {
-          id: 'p1_q6',
-          part: 1,
-          origNum: 6,
-          prompt: String.raw`Cho cấp số nhân $(u_n)$ có số hạng đầu $u_1 = 2$ và công bội $q = 3$. Giá trị của $u_3$ bằng`,
-          options: [
-            { key: 'A', text: String.raw`$18$.` },
-            { key: 'B', text: String.raw`$12$.` },
-            { key: 'C', text: String.raw`$6$.` },
-            { key: 'D', text: String.raw`$54$.` },
-          ],
-          correct: 'A',
-          solution: String.raw`Áp dụng công thức số hạng tổng quát $u_n = u_1 \cdot q^{n-1}$, ta có $u_3 = u_1 \cdot q^2 = 2 \cdot 3^2 = 18$.<br/><strong>Chọn A.</strong>`,
-        },
-        {
-          id: 'p1_q7',
-          part: 1,
-          origNum: 7,
-          prompt: String.raw`Có bao nhiêu đường thẳng đi qua hai điểm phân biệt?`,
-          options: [
-            { key: 'A', text: String.raw`$1$.` },
-            { key: 'B', text: String.raw`$2$.` },
-            { key: 'C', text: String.raw`$3$.` },
-            { key: 'D', text: String.raw`$4$.` },
-          ],
-          correct: 'A',
-          solution: String.raw`Theo tiên đề hình học không gian, có một và chỉ một đường thẳng đi qua hai điểm phân biệt cho trước.<br/><strong>Chọn A.</strong>`,
-        },
-        {
-          id: 'p1_q8',
-          part: 1,
-          origNum: 8,
-          prompt: String.raw`Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $d$ là giao tuyến của hai mặt phẳng $(SAD)$ và $(SBC)$. Mệnh đề đúng là`,
-          options: [
-            { key: 'A', text: String.raw`$d$ qua $S$ và song song với $BC$.` },
-            { key: 'B', text: String.raw`$d$ qua $S$ và song song với $DC$.` },
-            { key: 'C', text: String.raw`$d$ qua $S$ và song song với $AB$.` },
-            { key: 'D', text: String.raw`$d$ qua $S$ và song song với $BD$.` },
-          ],
-          correct: 'A',
-          solution: String.raw`Hai mặt phẳng $(SAD)$ và $(SBC)$ có điểm chung $S$ và lần lượt chứa hai đường thẳng song song $AD \parallel BC$, nên giao tuyến $d$ đi qua $S$ và song song với $AD$ và $BC$.<br/><strong>Chọn A.</strong>`,
-        },
-        {
-          id: 'p1_q9',
-          part: 1,
-          origNum: 9,
-          prompt: String.raw`Cho tứ diện $ABCD$. Gọi $M, N$ lần lượt là trung điểm của $AC, AD$. Khẳng định nào sau đây là đúng?`,
-          options: [
-            { key: 'A', text: String.raw`$MN \parallel (ACD)$.` },
-            { key: 'B', text: String.raw`$MN \parallel (BCD)$.` },
-            { key: 'C', text: String.raw`$MN \parallel (ABC)$.` },
-            { key: 'D', text: String.raw`$MN \parallel (ABD)$.` },
-          ],
-          correct: 'B',
-          solution: String.raw`Vì $M, N$ lần lượt là trung điểm của $AC, AD$ nên $MN$ là đường trung bình của $\triangle ACD$, suy ra $MN \parallel CD$. Mà $CD \subset (BCD)$ và $MN \not\subset (BCD)$ nên $MN \parallel (BCD)$.<br/><strong>Chọn B.</strong>`,
-        },
-        {
-          id: 'p1_q10',
-          part: 1,
-          origNum: 10,
-          prompt: String.raw`Thống kê điểm trung bình môn Toán của một số học sinh lớp 11 được cho ở bảng sau:`,
-          extraHtml: TABLE_MATH_SCORES + `<p class="mt-2">Số trung bình của mẫu số liệu trên gần bằng giá trị nào sau đây?</p>`,
-          options: [
-            { key: 'A', text: String.raw`$8,3$.` },
-            { key: 'B', text: String.raw`$8,4$.` },
-            { key: 'C', text: String.raw`$8,2$.` },
-            { key: 'D', text: String.raw`$8,1$.` },
-          ],
-          correct: 'D',
-          solution: String.raw`Cỡ mẫu $n = 8 + 10 + 16 + 24 + 13 + 7 + 4 = 82$.<br/>Giá trị đại diện các nhóm lần lượt là $6,75;\ 7,25;\ 7,75;\ 8,25;\ 8,75;\ 9,25;\ 9,75$.<br/>Số trung bình: $$\bar{x} = \dfrac{8 \cdot 6,75 + 10 \cdot 7,25 + 16 \cdot 7,75 + 24 \cdot 8,25 + 13 \cdot 8,75 + 7 \cdot 9,25 + 4 \cdot 9,75}{82} = \dfrac{666}{82} \approx 8,12 \approx 8,1.$$<strong>Chọn D.</strong>`,
-        },
-        {
-          id: 'p1_q11',
-          part: 1,
-          origNum: 11,
-          prompt: String.raw`Thành tích chạy 500m của học sinh lớp 11B ở trường THPT C (đơn vị: giây) được cho trong bảng sau:`,
-          extraHtml: TABLE_RUNNING_500M + `<p class="mt-2">Số trung vị của mẫu số liệu gần nhất với giá trị nào dưới đây?</p>`,
-          options: [
-            { key: 'A', text: String.raw`$10,8$.` },
-            { key: 'B', text: String.raw`$9,7$.` },
-            { key: 'C', text: String.raw`$11,7$.` },
-            { key: 'D', text: String.raw`$11,07$.` },
-          ],
-          correct: 'A',
-          solution: String.raw`Cỡ mẫu $n = 2 + 5 + 9 + 4 + 3 + 5 = 28 \Rightarrow \dfrac{n}{2} = 14$.<br/>Tần số tích lũy đến nhóm $[9; 10)$ là $2 + 5 = 7$, đến nhóm $[10; 11)$ là $7 + 9 = 16$.<br/>Nhóm chứa trung vị là $[10; 11)$. Suy ra: $$M_e = 10 + \dfrac{14 - 7}{9} \cdot (11 - 10) = 10 + \dfrac{7}{9} \approx 10,78 \approx 10,8.$$<strong>Chọn A.</strong>`,
-        },
-        {
-          id: 'p1_q12',
-          part: 1,
-          origNum: 12,
-          prompt: String.raw`Thống kê điểm trung bình môn Toán của một số học sinh lớp 11 được cho ở bảng sau:`,
-          extraHtml: TABLE_MATH_SCORES + `<p class="mt-2">Hãy ước lượng các tứ phân vị của mẫu số liệu trên?</p>`,
-          options: [
-            { key: 'A', text: String.raw`$Q_1 = 7,15;\ Q_2 = 7,58;\ Q_3 = 8,32$.` },
-            { key: 'B', text: String.raw`$Q_1 = 6,15;\ Q_2 = 7,38;\ Q_3 = 8,12$.` },
-            { key: 'C', text: String.raw`$Q_1 = 8,15;\ Q_2 = 8,58;\ Q_3 = 8,63$.` },
-            { key: 'D', text: String.raw`$Q_1 = 7,58;\ Q_2 = 8,15;\ Q_3 = 8,63$.` },
-          ],
-          correct: 'D',
-          solution: String.raw`Cỡ mẫu $n = 82$.<ul class="list-disc pl-5 mt-1 space-y-1"><li>$\dfrac{n}{4} = 20,5 \Rightarrow$ nhóm chứa $Q_1$ là $[7,5; 8)$: $Q_1 = 7,5 + \dfrac{20,5 - 18}{16} \cdot 0,5 \approx 7,58$.</li><li>$\dfrac{n}{2} = 41 \Rightarrow$ nhóm chứa $Q_2$ là $[8; 8,5)$: $Q_2 = 8 + \dfrac{41 - 34}{24} \cdot 0,5 \approx 8,15$.</li><li>$\dfrac{3n}{4} = 61,5 \Rightarrow$ nhóm chứa $Q_3$ là $[8,5; 9)$: $Q_3 = 8,5 + \dfrac{61,5 - 58}{13} \cdot 0,5 \approx 8,63$.</li></ul><div class="mt-2"><strong>Chọn D.</strong></div>`,
-        },
-
-        // ------------------ PHẦN II: 4 CÂU ĐÚNG / SAI ------------------
-        {
-          id: 'p2_q1',
-          part: 2,
-          origNum: 1,
-          prompt: String.raw`Cho phương trình lượng giác $\sin x = -\dfrac{1}{2}$ $(*)$. Các mệnh đề sau đúng hay sai?`,
-          statements: [
-            {
-              key: 'a',
-              text: String.raw`Phương trình $(*)$ tương đương $\sin x = \sin\left(\dfrac{\pi}{6}\right)$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> Vì $\sin\left(\dfrac{\pi}{6}\right) = \dfrac{1}{2} \ne -\dfrac{1}{2}$; đúng phải là $\sin x = \sin\left(-\dfrac{\pi}{6}\right)$.`,
-            },
-            {
-              key: 'b',
-              text: String.raw`$x = -\dfrac{13\pi}{6}$ là một nghiệm của phương trình $(*)$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> Vì $\sin\left(-\dfrac{13\pi}{6}\right) = \sin\left(-\dfrac{\pi}{6} - 2\pi\right) = -\dfrac{1}{2}$.`,
-            },
-            {
-              key: 'c',
-              text: String.raw`Phương trình có nghiệm là: $x = -\dfrac{\pi}{6} + k2\pi;\ x = \dfrac{7\pi}{6} + k2\pi\ (k \in \mathbb{Z})$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> Giải $\sin x = \sin\left(-\dfrac{\pi}{6}\right)$ thu được hai họ nghiệm trên.`,
-            },
-            {
-              key: 'd',
-              text: String.raw`Phương trình có nghiệm dương nhỏ nhất bằng $\dfrac{11\pi}{6}$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> Với $k = 0$ ở họ $x = \dfrac{7\pi}{6} + k2\pi$ ta có nghiệm dương $\dfrac{7\pi}{6} < \dfrac{11\pi}{6}$, nên nghiệm dương nhỏ nhất là $\dfrac{7\pi}{6}$.`,
-            },
-          ],
-        },
-        {
-          id: 'p2_q2',
-          part: 2,
-          origNum: 2,
-          prompt: String.raw`Một trang trại nuôi cá áp dụng mô hình gây giống: mỗi tháng số lượng cá con thu được tăng gấp $1,5$ lần so với tháng trước. Trong tháng đầu, trang trại thu được $800$ cá con. Các mệnh đề sau đúng hay sai?`,
-          statements: [
-            {
-              key: 'a',
-              text: String.raw`Số cá con thu được trong tháng thứ hai là $1200$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> $u_2 = 800 \cdot 1,5 = 1200$.`,
-            },
-            {
-              key: 'b',
-              text: String.raw`Số cá con thu được mỗi tháng tạo thành một cấp số nhân với công bội $q = 1,5$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> Theo giả thiết mỗi tháng tăng gấp $1,5$ lần tháng trước nên lập thành cấp số nhân với $q = 1,5$.`,
-            },
-            {
-              key: 'c',
-              text: String.raw`Số cá con thu được trong tháng thứ tư là $3000$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> $u_4 = u_1 \cdot q^3 = 800 \cdot 1,5^3 = 2700 \ne 3000$.`,
-            },
-            {
-              key: 'd',
-              text: String.raw`Tổng số cá con thu được trong $5$ tháng đầu là $6500$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> $S_5 = u_1 \cdot \dfrac{q^5 - 1}{q - 1} = 800 \cdot \dfrac{1,5^5 - 1}{1,5 - 1} = 10550 \ne 6500$.`,
-            },
-          ],
-        },
-        {
-          id: 'p2_q3',
-          part: 2,
-          origNum: 3,
-          prompt: String.raw`Dựa vào bảng tần số mẫu số liệu ghép nhóm sau:`,
-          extraHtml: TABLE_PART2_Q3,
-          statements: [
-            {
-              key: 'a',
-              text: String.raw`Cỡ mẫu của mẫu số liệu là $38$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> Cỡ mẫu $n = 2 + 10 + 16 + 8 + 2 + 2 = 40$.`,
-            },
-            {
-              key: 'b',
-              text: String.raw`Số trung bình của mẫu số liệu trên bằng $56$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> $\bar{x} = \dfrac{2 \cdot 35 + 10 \cdot 45 + 16 \cdot 55 + 8 \cdot 65 + 2 \cdot 75 + 2 \cdot 85}{40} = \dfrac{2240}{40} = 56$.`,
-            },
-            {
-              key: 'c',
-              text: String.raw`Nhóm chứa mốt của số liệu là $[80; 90]$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> Nhóm có tần số lớn nhất là $16$, tức là nhóm $[50; 60)$.`,
-            },
-            {
-              key: 'd',
-              text: String.raw`Tứ phân vị thứ nhất của mẫu số liệu ghép nhóm là $Q_1 = 48$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> $\dfrac{n}{4} = 10$, nhóm chứa $Q_1$ là $[40; 50)$ nên $Q_1 = 40 + \dfrac{10 - 2}{10} \cdot 10 = 48$.`,
-            },
-          ],
-        },
-        {
-          id: 'p2_q4',
-          part: 2,
-          origNum: 4,
-          prompt: String.raw`Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $N$ là trung điểm của $SB$, $M$ là một điểm bất kì trên cạnh $SC$.`,
-          statements: [
-            {
-              key: 'a',
-              text: String.raw`Giao tuyến của mặt phẳng $(SAD)$ và $(SBC)$ là $d$ qua $S$ và song song với $BC$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> Vì $S$ là điểm chung của hai mặt phẳng và $AD \parallel BC$.`,
-            },
-            {
-              key: 'b',
-              text: String.raw`Giao điểm của đường thẳng $SB$ và $(AMN)$ là điểm $N$.`,
-              correct: true,
-              explain: String.raw`<strong>Đúng.</strong> Vì $N \in SB$ và $N \in (AMN)$, còn $SB \not\subset (AMN)$.`,
-            },
-            {
-              key: 'c',
-              text: String.raw`Đường thẳng $MN$ song song với $(ABCD)$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> Vì $M$ là điểm bất kì trên $SC$; $MN \parallel (ABCD)$ chỉ đúng khi $M$ là trung điểm của $SC$.`,
-            },
-            {
-              key: 'd',
-              text: String.raw`Mặt phẳng $(AMN)$ song song với $(ABCD)$.`,
-              correct: false,
-              explain: String.raw`<strong>Sai.</strong> Hai mặt phẳng có điểm chung $A$ nên cắt nhau, không thể song song.`,
-            },
-          ],
-        },
-
-        // ------------------ PHẦN III: 6 CÂU TRẢ LỜI NGẮN ------------------
-        {
-          id: 'p3_q1',
-          part: 3,
-          origNum: 1,
-          prompt: String.raw`Bạn Nhi muốn trang trí một góc cầu thang bằng cách tô màu các hình vuông như hình vẽ bên dưới. Biết góc cầu thang có dạng một tam giác vuông cân có cạnh $8\text{ m}$ và bạn trang trí như sau: Lấy trung điểm cạnh huyền dựng đoạn thẳng song song hai cạnh tạo hình vuông $(1)$ và tô màu nó. Phần trắng trên cùng và dưới cùng là 2 tam giác vuông cân và bạn lại tiếp tục thực hiện như ban đầu dựng hai hình vuông $(2)$ và tô màu nó. Phần trắng trên cùng và dưới cùng là 2 tam giác vuông cân và bạn lại tiếp tục thực hiện như ban đầu dựng hai hình vuông $(3)$ và tô màu nó. Bạn Nhi tiếp tục quá trình như thế đến khi các hình vuông không thể tô được nữa thì tổng diện tích đã được tô màu là bao nhiêu mét vuông? (kết quả làm tròn đến hàng phần mười).`,
-          extraHtml: STAIRCASE_SVG,
-          correctNumeric: 26.7,
-          correctDisplay: '26,7',
-          solution: String.raw`Hình vuông $(1)$ có cạnh $4\text{ m}$, diện tích $S_1 = 4^2 = 16\text{ m}^2$.<br/>Hai hình vuông $(2)$ có cạnh $2\text{ m}$, tổng diện tích $S_2 = 2 \cdot 2^2 = 8\text{ m}^2$.<br/>Hai hình vuông $(3)$ có cạnh $1\text{ m}$, tổng diện tích $S_3 = 2 \cdot 1^2 = 2\text{ m}^2$.<br/>Từ bước $(2)$ trở đi, diện tích mỗi bước tạo thành cấp số nhân lùi vô hạn có số hạng đầu $u_1 = 8$ và công bội $q = \dfrac{1}{4}$.<br/>Tổng diện tích đã tô màu: $$S = 16 + \dfrac{8}{1 - \frac{1}{4}} = 16 + \dfrac{32}{3} = \dfrac{80}{3} \approx 26,7\text{ (m}^2\text{)}.$$<strong>Đáp án: 26,7</strong>`,
-        },
-        {
-          id: 'p3_q2',
-          part: 3,
-          origNum: 2,
-          prompt: String.raw`Một hãng taxi đưa ra giá cước tại tỉnh Đắk Lắk dựa trên quãng đường di chuyển cho bởi hàm $T(x)$ (đồng) khi đi quãng đường $x$ (km) cho loại xe 4 chỗ như sau:
-$$T(x) = \begin{cases} 10000 & \text{khi } 0 < x \le 1 \\ a + 13000(x - 1) & \text{khi } 1 < x \le 30 \\ b + 11000(x - 30) & \text{khi } x > 30 \end{cases}$$
-Biết rằng tiền cước được cho bởi hàm số liên tục trên $(0; +\infty)$, khi đó $\dfrac{b}{a}$ bằng bao nhiêu?`,
-          correctNumeric: 38.7,
-          correctDisplay: '38,7',
-          solution: String.raw`Vì $T(x)$ liên tục tại $x = 1$ nên $\lim_{x \to 1^+} T(x) = T(1) \Rightarrow a = 10000$.<br/>Vì $T(x)$ liên tục tại $x = 30$ nên $\lim_{x \to 30^+} T(x) = T(30) \Rightarrow b = a + 13000(30 - 1) = 10000 + 377000 = 387000$.<br/>Vậy $\dfrac{b}{a} = \dfrac{387000}{10000} = 38,7$.<br/><strong>Đáp án: 38,7</strong>`,
-        },
-        {
-          id: 'p3_q3',
-          part: 3,
-          origNum: 3,
-          prompt: String.raw`Cho hàm số $f(x) = \begin{cases} \dfrac{x^2 + x}{2x} & \text{khi } x \ne 0 \\ \dfrac{m}{2} + 1 & \text{khi } x = 0 \end{cases}$. Giá trị của $m$ để hàm số $f(x)$ liên tục tại $x_0 = 0$ là bao nhiêu?`,
-          correctNumeric: -1,
-          correctDisplay: '-1',
-          solution: String.raw`Ta có $\lim_{x \to 0} f(x) = \lim_{x \to 0} \dfrac{x(x + 1)}{2x} = \lim_{x \to 0} \dfrac{x + 1}{2} = \dfrac{1}{2}$ và $f(0) = \dfrac{m}{2} + 1$.<br/>Hàm số liên tục tại $x_0 = 0 \Leftrightarrow \dfrac{m}{2} + 1 = \dfrac{1}{2} \Leftrightarrow m = -1$.<br/><strong>Đáp án: -1</strong>`,
-        },
-        {
-          id: 'p3_q4',
-          part: 3,
-          origNum: 4,
-          prompt: String.raw`Số giờ có ánh sáng mặt trời của một thành phố $A$ ở vĩ độ $40^\circ$ Bắc trong ngày thứ $t$ của một năm không nhuận được cho bởi hàm số $d(t) = 3\sin\left[\dfrac{\pi}{182}(t - 80)\right] + 12$ với $t \in \mathbb{Z}$ và $0 < t \le 365$. Vào ngày nào trong năm thì thành phố $A$ có đúng $15$ giờ có ánh sáng mặt trời?`,
-          correctNumeric: 171,
-          correctDisplay: '171',
-          solution: String.raw`Để thành phố $A$ có đúng $15$ giờ ánh sáng thì:
-$$3\sin\left[\dfrac{\pi}{182}(t - 80)\right] + 12 = 15 \Leftrightarrow \sin\left[\dfrac{\pi}{182}(t - 80)\right] = 1$$
-$$\Leftrightarrow \dfrac{\pi}{182}(t - 80) = \dfrac{\pi}{2} + k2\pi \Leftrightarrow t = 171 + 364k\ (k \in \mathbb{Z}).$$
-Do $0 < t \le 365$ nên $k = 0 \Rightarrow t = 171$.<br/><strong>Đáp án: 171</strong>`,
-        },
-        {
-          id: 'p3_q5',
-          part: 3,
-          origNum: 5,
-          prompt: String.raw`Thời gian (phút) truy cập internet mỗi buổi tối của một số học sinh được cho trong bảng sau:`,
-          extraHtml: TABLE_INTERNET + `<p class="mt-2">Tìm trung vị của mẫu số liệu ghép nhóm trên.</p>`,
-          correctNumeric: 18.1,
-          correctDisplay: '18,1',
-          solution: String.raw`Cỡ mẫu $n = 3 + 12 + 15 + 24 + 2 = 56 \Rightarrow \dfrac{n}{2} = 28$.<br/>Tần số tích lũy đến nhóm $[12,5; 15,5)$ là $3 + 12 = 15$, đến nhóm $[15,5; 18,5)$ là $15 + 15 = 30$.<br/>Nhóm chứa trung vị là $[15,5; 18,5)$. Do đó:
-$$M_e = 15,5 + \dfrac{28 - 15}{15} \cdot (18,5 - 15,5) = 15,5 + 2,6 = 18,1.$$
-<strong>Đáp án: 18,1</strong>`,
-        },
-        {
-          id: 'p3_q6',
-          part: 3,
-          origNum: 6,
-          prompt: String.raw`Tổng hợp tiền lương tháng của một số nhân viên văn phòng được ghi lại như sau (đơn vị: triệu đồng):`,
-          extraHtml: TABLE_SALARY + `<p class="mt-2">Hãy tìm tứ phân vị thứ ba của số liệu ở bảng tần số ghép nhóm trên? (kết quả làm tròn đến hàng phần mười)</p>`,
-          correctNumeric: 12.3,
-          correctDisplay: '12,3',
-          solution: String.raw`Cỡ mẫu $n = 3 + 6 + 8 + 7 = 24 \Rightarrow \dfrac{3n}{4} = 18$.<br/>Tần số tích lũy đến nhóm $[10; 12)$ là $3 + 6 + 8 = 17$, đến nhóm $[12; 14)$ là $24$.<br/>Nhóm chứa tứ phân vị thứ ba là $[12; 14)$. Suy ra:
-$$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3.$$
-<strong>Đáp án: 12,3</strong>`,
-        },
-      ];
-
-      // =====================================================================
-      // APPLICATION STATE
+      // APPLICATION STATE & GOOGLE SHEETS CONFIG
       // =====================================================================
       const EXAM_DURATION_SECONDS = 90 * 60; // 90 phút
       const STORAGE_KEY = 'leloi_math11_de1_history_v1';
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSQ9rh92jWUR5U7uZpCzF7-83cfGpzX2Lw4E8Bvw5wIoDER1Lo3oI2IiFi6HpxM2pO/exec";
 
       const state = {
         mode: 'start', // 'start' | 'exam' | 'review'
         studentName: '',
-        studentId: '',
+        studentClass: '',
         shuffle: false,
         questions: [], // Working ordered list of questions
         answers: {},   // { [qId]: 'A' | {a:true,b:false,...} | '26,7' }
@@ -1029,6 +549,8 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
         elapsedSeconds: 0,
         timerInterval: null,
         lastResult: null,
+        lastPayload: null,
+        sheetSyncStatus: 'idle', // 'idle' | 'sending' | 'success' | 'error'
       };
 
       // =====================================================================
@@ -1038,92 +560,16 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
         startScreen: document.getElementById('start-screen'),
         examScreen: document.getElementById('exam-screen'),
         studentNameInput: document.getElementById('student-name'),
-        studentIdInput: document.getElementById('student-id'),
+        studentClassInput: document.getElementById('student-class'),
+        startFormError: document.getElementById('start-form-error'),
+        startFormErrorText: document.getElementById('start-form-error-text'),
         shuffleToggle: document.getElementById('shuffle-toggle'),
         btnStartExam: document.getElementById('btn-start-exam'),
         historyContainer: document.getElementById('history-container'),
         btnClearHistory: document.getElementById('btn-clear-history'),
-
-        headerStudentInfo: document.getElementById('header-student-info'),
-        headerProgressPill: document.getElementById('header-progress-pill'),
-        headerProgressText: document.getElementById('header-progress-text'),
-        timerBox: document.getElementById('timer-box'),
-        timerDisplay: document.getElementById('timer-display'),
-        btnOpenSubmit: document.getElementById('btn-open-submit'),
-        headerReviewActions: document.getElementById('header-review-actions'),
-        btnHeaderRetry: document.getElementById('btn-header-retry'),
-        btnHeaderHome: document.getElementById('btn-header-home'),
-
-        resultSummaryPanel: document.getElementById('result-summary-panel'),
-        reviewStatusFilters: document.getElementById('review-status-filters'),
-        questionsList: document.getElementById('questions-list'),
-
-        sidebarAnsweredCount: document.getElementById('sidebar-answered-count'),
-        desktopQuestionMap: document.getElementById('desktop-question-map'),
-        desktopMapLegend: document.getElementById('desktop-map-legend'),
-        btnSidebarSubmit: document.getElementById('btn-sidebar-submit'),
-
-        btnOpenMobileSheet: document.getElementById('btn-open-mobile-sheet'),
-        mobileSheetBadge: document.getElementById('mobile-sheet-badge'),
-        mobileSheetModal: document.getElementById('mobile-sheet-modal'),
-        mobileSheetBackdrop: document.getElementById('mobile-sheet-backdrop'),
-        btnCloseMobileSheet: document.getElementById('btn-close-mobile-sheet'),
-        mobileQuestionMap: document.getElementById('mobile-question-map'),
-        mobileMapLegend: document.getElementById('mobile-map-legend'),
-        mobileSheetFooter: document.getElementById('mobile-sheet-footer'),
-        btnMobileSubmit: document.getElementById('btn-mobile-submit'),
-
-        submitModal: document.getElementById('submit-modal'),
-        submitModalBackdrop: document.getElementById('submit-modal-backdrop'),
-        submitWarningBox: document.getElementById('submit-warning-box'),
-        btnCancelSubmit: document.getElementById('btn-cancel-submit'),
-        btnConfirmSubmit: document.getElementById('btn-confirm-submit'),
-
-        infoModal: document.getElementById('info-modal'),
-        infoModalBackdrop: document.getElementById('info-modal-backdrop'),
-        infoModalTitle: document.getElementById('info-modal-title'),
-        infoModalBody: document.getElementById('info-modal-body'),
-        infoModalActions: document.getElementById('info-modal-actions'),
-      };
-
-      // =====================================================================
-      // UTILITY FUNCTIONS
-      // =====================================================================
-
+// ... existing code ... -->
       /**
-       * Render KaTeX formulas within a target element safely.
-       */
-      function renderMath(targetEl) {
-        try {
-          if (typeof window.renderMathInElement === 'function') {
-            window.renderMathInElement(targetEl || document.body, {
-              delimiters: [
-                { left: '$$', right: '$$', display: true },
-                { left: '$', right: '$', display: false },
-              ],
-              throwOnError: false,
-              strict: false,
-            });
-          }
-        } catch (err) {
-          console.error('KaTeX render error:', err);
-        }
-      }
-
-      /**
-       * Fisher-Yates shuffle returning a new array copy.
-       */
-      function shuffleArray(arr) {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      }
-
-      /**
-       * Format seconds as MM:SS.
+       * Format seconds as MM:SS for timer badge.
        */
       function formatTime(totalSec) {
         const sec = Math.max(0, Math.floor(totalSec));
@@ -1133,214 +579,25 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
       }
 
       /**
+       * Format actual elapsed time in Vietnamese (e.g., "38 phút 24 giây").
+       */
+      function formatDurationVietnamese(totalSec) {
+        const sec = Math.max(1, Math.floor(totalSec));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m} phút ${s} giây`;
+      }
+
+      /**
        * Format decimal numbers using Vietnamese comma style (e.g., 8,75).
        */
-      function formatScore(num, decimals = 2) {
-        return Number(num).toFixed(decimals).replace('.', ',');
-      }
-
-      /**
-       * Normalize short-answer text for numeric comparison (supports comma & dot, strips spaces).
-       */
-      function checkShortAnswer(userRaw, correctNumeric) {
-        if (typeof userRaw !== 'string') return false;
-        const cleaned = userRaw.trim().replace(/\s+/g, '').replace(/,/g, '.');
-        if (!cleaned) return false;
-        const parsed = Number(cleaned);
-        if (Number.isNaN(parsed)) return false;
-        return Math.abs(parsed - correctNumeric) < 1e-6;
-      }
-
-      /**
-       * Compute exact score for a single question.
-       */
-      function gradeQuestion(q, userAns) {
-        if (q.part === 1) {
-          const isCorrect = userAns === q.correct;
-          return {
-            score: isCorrect ? 0.25 : 0,
-            maxScore: 0.25,
-            status: isCorrect ? 'correct' : 'wrong',
-          };
-        }
-
-        if (q.part === 2) {
-          const ansObj = userAns && typeof userAns === 'object' ? userAns : {};
-          let correctCount = 0;
-          q.statements.forEach((st) => {
-            if (ansObj[st.key] === st.correct) {
-              correctCount += 1;
-            }
-          });
-          // Exact official scoring table: 0->0, 1->0.1, 2->0.25, 3->0.5, 4->1.0
-          const scoreTable = [0, 0.1, 0.25, 0.5, 1.0];
-          const score = scoreTable[correctCount];
-          let status = 'wrong';
-          if (correctCount === 4) status = 'correct';
-          else if (correctCount > 0) status = 'partial';
-          return {
-            score,
-            maxScore: 1.0,
-            correctCount,
-            status,
-          };
-        }
-
-        if (q.part === 3) {
-          const isCorrect = checkShortAnswer(userAns, q.correctNumeric);
-          return {
-            score: isCorrect ? 0.5 : 0,
-            maxScore: 0.5,
-            status: isCorrect ? 'correct' : 'wrong',
-          };
-        }
-
-        return { score: 0, maxScore: 0, status: 'wrong' };
-      }
-
-      /**
-       * Check answer completion state for a question during exam mode.
-       * Returns: 'empty' | 'partial' | 'complete'
-       */
-      function getQuestionCompletion(q) {
-        const ans = state.answers[q.id];
-        if (q.part === 1) {
-          return ans ? 'complete' : 'empty';
-        }
-        if (q.part === 2) {
-          if (!ans || typeof ans !== 'object') return 'empty';
-          const count = ['a', 'b', 'c', 'd'].filter((k) => typeof ans[k] === 'boolean').length;
-          if (count === 0) return 'empty';
-          if (count === 4) return 'complete';
-          return 'partial';
-        }
-        if (q.part === 3) {
-          return typeof ans === 'string' && ans.trim().length > 0 ? 'complete' : 'empty';
-        }
-        return 'empty';
-      }
-
-      /**
-       * Count completed questions and remaining blank details.
-       */
-      function getExamProgressStats() {
-        let completeCount = 0;
-        let p1Unanswered = 0;
-        let p2UnansweredSubs = 0;
-        let p3Unanswered = 0;
-
-        state.questions.forEach((q) => {
-          const comp = getQuestionCompletion(q);
-          if (comp === 'complete') completeCount += 1;
-
-          if (q.part === 1 && comp !== 'complete') p1Unanswered += 1;
-          if (q.part === 2) {
-            const ansObj = state.answers[q.id] || {};
-            ['a', 'b', 'c', 'd'].forEach((k) => {
-              if (typeof ansObj[k] !== 'boolean') p2UnansweredSubs += 1;
-            });
-          }
-          if (q.part === 3 && comp !== 'complete') p3Unanswered += 1;
-        });
-
-        return {
-          completeCount,
-          total: state.questions.length,
-          p1Unanswered,
-          p2UnansweredSubs,
-          p3Unanswered,
-        };
-      }
-
-      /**
-       * Escape HTML text safely for user inputs (names, answers).
-       */
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      /**
-       * Show custom modal replacing browser alert()/confirm().
-       */
-      function showInfoModal(title, messageHtml, buttons) {
-        els.infoModalTitle.textContent = title;
-        els.infoModalBody.innerHTML = messageHtml;
-        els.infoModalActions.innerHTML = '';
-
-        buttons.forEach((btn) => {
-          const el = document.createElement('button');
-          el.type = 'button';
-          el.textContent = btn.label;
-          el.className = btn.className || 'px-4 py-2 rounded-xl bg-navy-800 text-white text-sm font-semibold hover:bg-navy-900 transition';
-          el.addEventListener('click', () => {
-            els.infoModal.classList.add('hidden');
-            if (typeof btn.onClick === 'function') btn.onClick();
-          });
-          els.infoModalActions.appendChild(el);
-        });
-
-        els.infoModal.classList.remove('hidden');
-      }
-
-      // =====================================================================
-      // LOCALSTORAGE HISTORY MANAGEMENT
-      // =====================================================================
-      function loadHistory() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveHistoryEntry(entry) {
-        try {
-          const list = loadHistory();
-          list.unshift(entry);
-          const trimmed = list.slice(0, 15); // Keep latest 15 attempts
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
-        } catch (e) {
-          console.error('Could not save history:', e);
-        }
-      }
-
-      function renderHistory() {
-        const list = loadHistory();
-        if (list.length === 0) {
-          els.btnClearHistory.classList.add('hidden');
-          els.historyContainer.innerHTML = `
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 py-8 px-4 text-center">
-              <p class="text-sm text-slate-500">Chưa có lượt làm bài nào được lưu. Hãy nhấn <strong>Bắt đầu làm bài</strong> để thử sức ngay!</p>
-            </div>
-          `;
-          return;
-        }
-
-        els.btnClearHistory.classList.remove('hidden');
-        const rows = list
-          .map((item) => {
-            const scoreBadgeClass =
-              item.totalScore >= 8
-                ? 'bg-emerald-100 text-emerald-800'
-                : item.totalScore >= 6.5
-                ? 'bg-navy-100 text-navy-800'
-                : item.totalScore >= 5
-                ? 'bg-amber-100 text-amber-800'
-                : 'bg-rose-100 text-rose-800';
-
+// ... existing code ... -->
             return `
               <tr class="hover:bg-slate-50/80 transition">
                 <td class="py-3 px-4 text-xs sm:text-sm text-slate-600 whitespace-nowrap">${escapeHtml(item.dateStr)}</td>
                 <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-800">
-                  ${escapeHtml(item.studentName || 'Thí sinh tự do')}
-                  ${item.studentId ? `<span class="text-xs font-normal text-slate-500 block sm:inline sm:ml-1">(${escapeHtml(item.studentId)})</span>` : ''}
+                  ${escapeHtml(item.studentName || 'Thí sinh')}
+                  ${item.studentClass ? `<span class="text-xs font-medium text-navy-700 bg-navy-50 px-2 py-0.5 rounded-md ml-1.5">Lớp ${escapeHtml(item.studentClass)}</span>` : ''}
                 </td>
                 <td class="py-3 px-4 text-center whitespace-nowrap">
                   <span class="inline-block px-2.5 py-1 rounded-lg font-bold text-xs sm:text-sm ${scoreBadgeClass}">
@@ -1355,59 +612,47 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
             `;
           })
           .join('');
+// ... existing code ... -->
+      /**
+       * Validate required student Name & Class before entering the exam.
+       */
+      function validateStudentForm() {
+        const nameVal = els.studentNameInput.value.trim();
+        const classVal = els.studentClassInput.value.trim();
 
-        els.historyContainer.innerHTML = `
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
-                  <th class="py-3 px-4 font-semibold">Ngày giờ</th>
-                  <th class="py-3 px-4 font-semibold">Thí sinh</th>
-                  <th class="py-3 px-4 font-semibold text-center">Tổng điểm</th>
-                  <th class="py-3 px-4 font-semibold text-center hidden md:table-cell">Chi tiết 3 phần</th>
-                  <th class="py-3 px-4 font-semibold text-right">Thời gian</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                ${rows}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
+        // Reset border highlights
+        els.studentNameInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+        els.studentClassInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
 
-      // =====================================================================
-      // EXAM LIFECYCLE: START, TIMER, SUBMIT, RETRY, HOME
-      // =====================================================================
-      function prepareQuestions(shouldShuffle) {
-        const p1 = EXAM_DATA.filter((q) => q.part === 1);
-        const p2 = EXAM_DATA.filter((q) => q.part === 2);
-        const p3 = EXAM_DATA.filter((q) => q.part === 3);
+        if (nameVal.length < 2) {
+          els.startFormErrorText.textContent = 'Vui lòng nhập Họ và tên thí sinh (tối thiểu 2 ký tự) trước khi làm bài.';
+          els.startFormError.classList.remove('hidden');
+          els.studentNameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
+          els.studentNameInput.focus();
+          return false;
+        }
 
-        const orderedP1 = shouldShuffle ? shuffleArray(p1) : p1.slice();
-        const orderedP2 = shouldShuffle ? shuffleArray(p2) : p2.slice();
-        const orderedP3 = shouldShuffle ? shuffleArray(p3) : p3.slice();
+        if (!classVal) {
+          els.startFormErrorText.textContent = 'Vui lòng nhập hoặc chọn Lớp (ví dụ: 11A1) trước khi làm bài.';
+          els.startFormError.classList.remove('hidden');
+          els.studentClassInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
+          els.studentClassInput.focus();
+          return false;
+        }
 
-        const combined = [...orderedP1, ...orderedP2, ...orderedP3];
-        // Assign display numbers per part (Câu 1..12, Câu 1..4, Câu 1..6)
-        const partCounters = { 1: 0, 2: 0, 3: 0 };
-        return combined.map((q) => {
-          partCounters[q.part] += 1;
-          return {
-            ...q,
-            displayNum: partCounters[q.part],
-          };
-        });
+        els.startFormError.classList.add('hidden');
+        return true;
       }
 
       function startExam(useExistingMeta = false) {
-        stopTimer();
-
         if (!useExistingMeta) {
+          if (!validateStudentForm()) return;
           state.studentName = els.studentNameInput.value.trim();
-          state.studentId = els.studentIdInput.value.trim();
+          state.studentClass = els.studentClassInput.value.trim().toUpperCase();
           state.shuffle = els.shuffleToggle.checked;
         }
+
+        stopTimer();
 
         state.mode = 'exam';
         state.questions = prepareQuestions(state.shuffle);
@@ -1418,11 +663,11 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
         state.remainingSeconds = EXAM_DURATION_SECONDS;
         state.elapsedSeconds = 0;
         state.lastResult = null;
+        state.lastPayload = null;
+        state.sheetSyncStatus = 'idle';
 
         // Update header info
-        const nameDisplay = state.studentName || 'Thí sinh tự do';
-        const idDisplay = state.studentId ? ` — ${state.studentId}` : '';
-        els.headerStudentInfo.textContent = `Thí sinh: ${nameDisplay}${idDisplay}`;
+        els.headerStudentInfo.textContent = `Thí sinh: ${state.studentName} — Lớp: ${state.studentClass}`;
 
         // Toggle visibility
         els.startScreen.classList.add('hidden');
@@ -1576,16 +821,30 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
           hour: '2-digit',
           minute: '2-digit',
         });
+        const durationVi = formatDurationVietnamese(state.elapsedSeconds);
+
         saveHistoryEntry({
           dateStr,
           studentName: state.studentName,
-          studentId: state.studentId,
+          studentClass: state.studentClass,
           totalScore,
           part1: part1Score,
           part2: part2Score,
           part3: part3Score,
           durationStr: formatTime(state.elapsedSeconds),
         });
+
+        // Build exact payload for teacher's Google Sheets
+        const payload = {
+          hoTen: state.studentName,
+          lop: state.studentClass,
+          tongDiem: totalScore,
+          diemP1: part1Score,
+          diemP2: part2Score,
+          diemP3: part3Score,
+          thoiGianLam: durationVi,
+        };
+        state.lastPayload = payload;
 
         // Switch UI controls to review mode
         els.btnOpenSubmit.classList.add('hidden');
@@ -1601,12 +860,69 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
         renderWorkspace();
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
+        // Send result automatically to Google Sheets
+        sendResultToGoogleSheets(payload);
+
         if (autoSubmitted) {
           showInfoModal(
             'Đã hết thời gian làm bài!',
-            'Hệ thống đã tự động nộp bài và chấm điểm theo các phương án bạn đã chọn.',
+            'Hệ thống đã tự động nộp bài, chấm điểm và gửi kết quả về bảng điểm của giáo viên.',
             [{ label: 'Xem kết quả' }]
           );
+        }
+      }
+
+      /**
+       * Send graded attempt payload to teacher's Google Sheets Web App URL.
+       */
+      async function sendResultToGoogleSheets(payload) {
+        if (!payload) return;
+        state.sheetSyncStatus = 'sending';
+        updateSheetSyncBanner();
+
+        try {
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8',
+            },
+            body: JSON.stringify(payload),
+          });
+          state.sheetSyncStatus = 'success';
+        } catch (err) {
+          console.error('Lỗi gửi điểm về Google Sheets:', err);
+          state.sheetSyncStatus = 'error';
+        }
+
+        updateSheetSyncBanner();
+      }
+
+      function updateSheetSyncBanner() {
+        const banner = document.getElementById('sheet-sync-banner');
+        const statusText = document.getElementById('sheet-sync-text');
+        const statusIcon = document.getElementById('sheet-sync-icon');
+        const resendBtn = document.getElementById('btn-resend-sheets');
+        if (!banner || !statusText || !statusIcon || !resendBtn) return;
+
+        if (state.sheetSyncStatus === 'sending') {
+          banner.className = 'px-5 sm:px-8 py-3.5 bg-sky-50 border-t border-sky-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-sky-900';
+          statusIcon.innerHTML = `<svg class="w-4 h-4 text-sky-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`;
+          statusText.innerHTML = `<strong>Đang gửi kết quả</strong> về bảng điểm của giáo viên...`;
+          resendBtn.disabled = true;
+          resendBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else if (state.sheetSyncStatus === 'success') {
+          banner.className = 'px-5 sm:px-8 py-3.5 bg-emerald-50 border-t border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-emerald-900';
+          statusIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+          statusText.innerHTML = `<strong>Đã gửi thành công</strong> kết quả của <strong>${escapeHtml(state.studentName)} (${escapeHtml(state.studentClass)})</strong> về bảng điểm của giáo viên!`;
+          resendBtn.disabled = false;
+          resendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else if (state.sheetSyncStatus === 'error') {
+          banner.className = 'px-5 sm:px-8 py-3.5 bg-rose-50 border-t border-rose-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-rose-900';
+          statusIcon.innerHTML = `<svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>`;
+          statusText.innerHTML = `<strong>Gửi chưa thành công</strong> do lỗi kết nối mạng. Vui lòng bấm nút bên cạnh để gửi lại.`;
+          resendBtn.disabled = false;
+          resendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         }
       }
 
@@ -1635,23 +951,25 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
         const res = state.lastResult;
         if (!res) return;
         const rating = getRatingInfo(res.totalScore);
-        const nameText = state.studentName || 'Thí sinh tự do';
-        const idText = state.studentId ? ` • ${state.studentId}` : '';
+        const durationVi = formatDurationVietnamese(res.elapsedSeconds);
 
         els.resultSummaryPanel.innerHTML = `
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <!-- Top Banner -->
             <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div class="space-y-2">
-                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-navy-200">
-                  <span>KẾT QUẢ BÀI LÀM</span>
+              <div class="space-y-2.5">
+                <div class="inline-flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-navy-200">
+                  <span>PHIẾU KẾT QUẢ BÀI LÀM</span>
                   ${res.autoSubmitted ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-100 border border-rose-400/30">Hết giờ - Tự động nộp</span>' : ''}
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(nameText)}<span class="font-medium text-navy-200 text-base">${escapeHtml(idText)}</span></h2>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(state.studentName)}</h2>
+                  <span class="px-3 py-1 rounded-xl bg-white/15 border border-white/20 text-xs sm:text-sm font-bold text-white">Lớp: ${escapeHtml(state.studentClass)}</span>
+                </div>
                 <p class="text-sm text-navy-100 max-w-xl">${rating.note}</p>
                 <div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-navy-200">
                   <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full">
-                    Thời gian làm bài: <strong class="text-white font-mono">${formatTime(res.elapsedSeconds)}</strong> / 90:00
+                    Thời gian làm bài thực tế: <strong class="text-white">${durationVi}</strong>
                   </span>
                 </div>
               </div>
@@ -1707,11 +1025,32 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
                 </div>
               </div>
             </div>
+
+            <!-- Google Sheets Sync Status Bar -->
+            <div id="sheet-sync-banner" class="px-5 sm:px-8 py-3.5 bg-sky-50 border-t border-sky-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-sky-900">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="sheet-sync-icon"></span>
+                <span id="sheet-sync-text" class="leading-snug">Đang gửi kết quả về bảng điểm của giáo viên...</span>
+              </div>
+              <button
+                id="btn-resend-sheets"
+                type="button"
+                class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs shadow-2xs transition shrink-0"
+              >
+                Gửi lại điểm về giáo viên
+              </button>
+            </div>
           </div>
         `;
 
         document.getElementById('btn-summary-retry').addEventListener('click', () => startExam(true));
         document.getElementById('btn-summary-home').addEventListener('click', goHome);
+        document.getElementById('btn-resend-sheets').addEventListener('click', () => {
+          if (state.lastPayload) {
+            sendResultToGoogleSheets(state.lastPayload);
+          }
+        });
+        updateSheetSyncBanner();
       }
 
       // =====================================================================
@@ -2375,6 +1714,20 @@ $$Q_3 = 12 + \dfrac{18 - 17}{7} \cdot (14 - 12) = 12 + \dfrac{2}{7} \approx 12,3
       // GLOBAL EVENT LISTENERS
       // =====================================================================
       els.btnStartExam.addEventListener('click', () => startExam(false));
+
+      // Clear validation error on typing
+      [els.studentNameInput, els.studentClassInput].forEach((inp) => {
+        inp.addEventListener('input', () => {
+          inp.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+          els.startFormError.classList.add('hidden');
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            startExam(false);
+          }
+        });
+      });
 
       els.btnClearHistory.addEventListener('click', () => {
         showInfoModal(

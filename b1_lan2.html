@@ -608,10 +608,9 @@
 
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label" for="inp-name">Họ và tên thí sinh (theo danh sách lớp) <span class="req">*</span></label>
-          <input id="inp-name" class="form-input" list="roster-name-list" type="text" placeholder="Gõ hoặc chọn đúng họ tên trong danh sách..." autocomplete="off" />
-          <datalist id="roster-name-list"></datalist>
-          <div id="err-name" class="err-msg">Họ tên không khớp với danh sách học sinh đã cố định. Vui lòng chọn đúng họ tên của bạn.</div>
+          <label class="form-label" for="inp-name">Họ và tên thí sinh <span class="req">*</span></label>
+          <input id="inp-name" class="form-input" type="text" placeholder="Nhập đầy đủ họ và tên có dấu..." autocomplete="off" />
+          <div id="err-name" class="err-msg">Họ tên chưa đúng với danh sách lớp đã cố định. Vui lòng nhập đúng họ và tên đầy đủ có dấu.</div>
         </div>
 
         <div class="form-group">
@@ -2310,21 +2309,16 @@ function matchStudentInRoster(inputName) {
 
 function applyRosterToUI() {
   const roster = getFixedRoster();
-  const datalist = document.getElementById("roster-name-list");
   const noteEl = document.getElementById("roster-status-note");
   const errName = document.getElementById("err-name");
 
-  if (datalist) {
-    datalist.innerHTML = roster.map(s => `<option value="${s.name.replace(/"/g, "&quot;")}">${s.cls ? s.name + " (" + s.cls + ")" : s.name}</option>`).join("");
-  }
-
   if (roster.length > 0) {
     if (noteEl) {
-      noteEl.innerHTML = `✓ Đang áp dụng <strong>${roster.length}</strong> học sinh cố định trong danh sách — nhập sai hoặc gõ tên lạ sẽ không thể bắt đầu làm bài.`;
+      noteEl.innerHTML = `✓ Hệ thống đối chiếu ngầm danh sách lớp cố định (ẩn danh sách) — học sinh phải tự nhập đúng họ và tên đầy đủ có dấu mới được làm bài.`;
       noteEl.style.color = "#1e3a8a";
     }
     if (errName) {
-      errName.textContent = "Họ tên không khớp với danh sách lớp đã cố định. Vui lòng nhập/chọn đúng họ tên.";
+      errName.textContent = "Họ tên chưa đúng với danh sách lớp đã cố định. Vui lòng nhập đúng họ và tên đầy đủ có dấu.";
     }
   } else {
     if (noteEl) {

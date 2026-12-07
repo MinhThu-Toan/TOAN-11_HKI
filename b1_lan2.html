@@ -619,7 +619,7 @@
           <div id="err-class" class="err-msg">Vui lòng nhập tên lớp.</div>
         </div>
       </div>
-      <div id="roster-status-note" style="font-size:0.8rem;color:#475569;margin:-6px 0 12px;"></div>
+      
 
       <div class="toggle-row" style="background:#eff6ff;border-color:#93c5fd;">
         <div>
@@ -2309,22 +2309,13 @@ function matchStudentInRoster(inputName) {
 
 function applyRosterToUI() {
   const roster = getFixedRoster();
-  const noteEl = document.getElementById("roster-status-note");
   const errName = document.getElementById("err-name");
 
   if (roster.length > 0) {
-    if (noteEl) {
-      noteEl.innerHTML = `✓ Hệ thống đối chiếu ngầm danh sách lớp cố định (ẩn danh sách) — học sinh phải tự nhập đúng họ và tên đầy đủ có dấu mới được làm bài.`;
-      noteEl.style.color = "#1e3a8a";
-    }
     if (errName) {
       errName.textContent = "Họ tên chưa đúng với danh sách lớp đã cố định. Vui lòng nhập đúng họ và tên đầy đủ có dấu.";
     }
   } else {
-    if (noteEl) {
-      noteEl.textContent = "Chế độ kiểm tra họ tên cơ bản (chưa cố định danh sách riêng). Giáo viên có thể nhập danh sách lớp trong mục Giáo viên.";
-      noteEl.style.color = "#475569";
-    }
     if (errName) {
       errName.textContent = "Vui lòng nhập đầy đủ họ và tên thí sinh.";
     }

@@ -608,17 +608,19 @@
 
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label" for="inp-name">Họ và tên thí sinh <span class="req">*</span></label>
-          <input id="inp-name" class="form-input" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name" />
-          <div id="err-name" class="err-msg">Vui lòng nhập đầy đủ họ và tên thí sinh.</div>
+          <label class="form-label" for="inp-name">Họ và tên thí sinh (theo danh sách lớp) <span class="req">*</span></label>
+          <input id="inp-name" class="form-input" list="roster-name-list" type="text" placeholder="Gõ hoặc chọn đúng họ tên trong danh sách..." autocomplete="off" />
+          <datalist id="roster-name-list"></datalist>
+          <div id="err-name" class="err-msg">Họ tên không khớp với danh sách học sinh đã cố định. Vui lòng chọn đúng họ tên của bạn.</div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="inp-class">Lớp <span class="req">*</span></label>
-          <input id="inp-class" class="form-input" type="text" placeholder="Ví dụ: 11B1" />
+          <input id="inp-class" class="form-input" type="text" value="11B1" placeholder="Ví dụ: 11B1" />
           <div id="err-class" class="err-msg">Vui lòng nhập tên lớp.</div>
         </div>
       </div>
+      <div id="roster-status-note" style="font-size:0.8rem;color:#475569;margin:-6px 0 12px;"></div>
 
       <div class="toggle-row" style="background:#eff6ff;border-color:#93c5fd;">
         <div>
@@ -714,6 +716,7 @@
           <p style="margin:4px 0 0;font-size:0.88rem;color:#475569;">Xem chi tiết từng câu học sinh đã làm và xuất toàn bộ kết quả ra file Excel (.xlsx).</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-back" style="background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;" onclick="openRosterModal()">Danh sách HS cố định</button>
           <button type="button" class="btn-back" style="background:#fef08a;border-color:#eab308;color:#713f12;" onclick="enableTeacherTestMode()">Mở đề làm thử (Bỏ qua giờ)</button>
           <button type="button" class="btn-back" onclick="closeTeacherView()">Quay lại trang thi</button>
         </div>
@@ -766,6 +769,25 @@
     </p>
     <div id="leave-modal-stats" class="modal-stats">Số lần rời màn hình: 1/3 • Tổng thời gian rời: 0 giây</div>
     <button type="button" class="modal-btn" onclick="closeLeaveModal()">Tôi đã hiểu, tiếp tục làm bài</button>
+  </div>
+</div>
+
+
+<!-- Teacher Fixed Student Roster Modal -->
+<div id="roster-modal" class="modal-backdrop hidden">
+  <div class="modal-box review-modal" style="max-width:640px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0;color:#1e3a8a;font-size:1.15rem;">Cố Định Danh Sách Học Sinh Được Phép Làm Bài</h3>
+        <div style="font-size:0.84rem;color:#475569;margin-top:3px;">Mỗi dòng 1 học sinh (Họ và tên — tùy chọn thêm | Lớp). Học sinh nhập sai tên sẽ không bắt đầu làm bài được.</div>
+      </div>
+      <button type="button" class="btn-back" onclick="closeRosterModal()">Đóng [X]</button>
+    </div>
+    <textarea id="roster-textarea" rows="12" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.94rem;font-family:inherit;line-height:1.55;" placeholder="Ví dụ:&#10;Nguyễn Văn An | 11B1&#10;Trần Thị Bình | 11B1&#10;Lê Hoàng Minh"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button type="button" class="btn-back" onclick="resetDefaultRoster()">Khôi phục danh sách mặc định</button>
+      <button type="button" class="btn-excel" onclick="saveRosterFromModal()">Lưu &amp; cố định danh sách</button>
+    </div>
   </div>
 </div>
 
@@ -948,7 +970,7 @@ function updateLeaveBadge() {
 }
 
 function registerViolation(reasonText, showImmediateModal) {
-  if (!isExamActive() || isSystemDialogOpen || isTeacherTestMode) return;
+  if (!isExamActive() || isSystemDialogOpen) return;
   const now = Date.now();
   if ((now - lastLeaveStamp) < 900) return;
   lastLeaveStamp = now;
@@ -976,7 +998,7 @@ function registerViolation(reasonText, showImmediateModal) {
 }
 
 function recordTabLeave() {
-  if (!isExamActive() || isSystemDialogOpen || isTeacherTestMode) return;
+  if (!isExamActive() || isSystemDialogOpen) return;
   document.getElementById("privacy-shield").classList.remove("hidden");
   if (leaveStartTime === null) {
     leaveStartTime = Date.now();
@@ -1382,19 +1404,27 @@ function startExam() {
   const errName = document.getElementById("err-name");
   const errClass = document.getElementById("err-class");
 
-  const nameVal = nameEl.value.trim();
-  const classVal = classEl.value.trim();
+  let nameVal = nameEl.value.trim();
+  let classVal = classEl.value.trim();
 
   nameEl.classList.remove("invalid");
   classEl.classList.remove("invalid");
   errName.classList.remove("show");
   errClass.classList.remove("show");
 
-  if (!nameVal || nameVal.length < 2) {
+  const matchedStudent = matchStudentInRoster(nameVal);
+  if (!matchedStudent) {
     nameEl.classList.add("invalid");
     errName.classList.add("show");
     nameEl.focus();
+    showToast("Tên chưa đúng với danh sách lớp đã cố định!");
     return;
+  }
+  nameVal = matchedStudent.name;
+  nameEl.value = nameVal;
+  if (matchedStudent.cls && !classVal) {
+    classVal = matchedStudent.cls;
+    classEl.value = classVal;
   }
   if (!classVal) {
     classEl.classList.add("invalid");
@@ -2183,11 +2213,171 @@ function exportToExcel() {
   }
 }
 
+
+/* ============================================================================
+   DANH SÁCH HỌC SINH CỐ ĐỊNH (BẮT BUỘC NHẬP ĐÚNG HỌ TÊN MỚI ĐƯỢC LÀM BÀI)
+   ============================================================================ */
+const ROSTER_STORAGE_KEY = "toan11_b1_lan2_roster_v1";
+const DEFAULT_ROSTER_LINES = [
+  "Phan Thành Danh | 11B1",
+  "Lưu Tuấn Danh | 11B1",
+  "Lê Thành Đạt | 11B1",
+  "Đặng Minh Hiển | 11B1",
+  "Nguyễn Nhất Huy | 11B1",
+  "Võ Huỳnh Lam Huyền | 11B1",
+  "Huỳnh Minh Huyền | 11B1",
+  "Đoàn Mai Khanh | 11B1",
+  "Phạm Nguyễn Xuân Khoa | 11B1",
+  "Nguyễn Đăng Khôi | 11B1",
+  "Phan Trần Khánh Ngân | 11B1",
+  "Nguyễn Hồng Bảo Ngọc | 11B1",
+  "Lê Bảo Ngọc | 11B1",
+  "Ngô Thảo Nguyên | 11B1",
+  "Nguyễn Phúc Thiện Nhân | 11B1",
+  "Võ Minh Nhật | 11B1",
+  "Nguyễn Nam Nhật | 11B1",
+  "Nguyễn Nhật Phát | 11B1",
+  "Dương Thiên Phúc | 11B1",
+  "Nguyễn Viết Phúc | 11B1",
+  "Nguyễn Nhất Phương | 11B1",
+  "Nguyễn Văn Sinh | 11B1",
+  "Nguyễn Lê Thế Sơn | 11B1",
+  "Võ Tấn Thành | 11B1",
+  "Huỳnh Ngọc Thắng | 11B1",
+  "Nguyễn Văn Quang Thịnh | 11B1",
+  "Nguyễn Huỳnh Ngọc Thy | 11B1",
+  "Đinh Nguyễn Khánh Trinh | 11B1",
+  "Ngô Mậu Ngọc Trung | 11B1",
+  "Nguyễn Hữu Ngọc Vinh | 11B1",
+  "Bùi Quang Vinh | 11B1",
+  "Nguyễn Đình Hồng Vỹ | 11B1"
+];
+
+function normalizePersonName(str) {
+  return String(str || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+function parseRosterText(rawText) {
+  const lines = String(rawText || "").split(/\r?\n/);
+  const list = [];
+  const seen = new Set();
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) return;
+    let namePart = trimmed;
+    let clsPart = "";
+    if (trimmed.includes("|")) {
+      const parts = trimmed.split("|");
+      namePart = parts[0].trim();
+      clsPart = (parts[1] || "").trim();
+    } else if (trimmed.includes(" - ")) {
+      const parts = trimmed.split(" - ");
+      namePart = parts[0].trim();
+      clsPart = (parts[1] || "").trim();
+    }
+    const norm = normalizePersonName(namePart);
+    if (norm && !seen.has(norm)) {
+      seen.add(norm);
+      list.push({ name: namePart.replace(/\s+/g, " "), cls: clsPart, norm });
+    }
+  });
+  return list;
+}
+
+function getFixedRoster() {
+  try {
+    const saved = localStorage.getItem(ROSTER_STORAGE_KEY);
+    if (saved !== null) {
+      return parseRosterText(saved);
+    }
+  } catch (e) {}
+  return parseRosterText(DEFAULT_ROSTER_LINES.join("\n"));
+}
+
+function matchStudentInRoster(inputName) {
+  const roster = getFixedRoster();
+  const normInput = normalizePersonName(inputName);
+  if (!normInput) return null;
+  // Nếu giáo viên chưa cấu hình danh sách cố định nào thì chỉ yêu cầu nhập đủ họ tên (ít nhất 2 từ/ký tự)
+  if (roster.length === 0) {
+    return normInput.length >= 2 ? { name: String(inputName).trim().replace(/\s+/g, " "), cls: "" } : null;
+  }
+  return roster.find(item => item.norm === normInput) || null;
+}
+
+function applyRosterToUI() {
+  const roster = getFixedRoster();
+  const datalist = document.getElementById("roster-name-list");
+  const noteEl = document.getElementById("roster-status-note");
+  const errName = document.getElementById("err-name");
+
+  if (datalist) {
+    datalist.innerHTML = roster.map(s => `<option value="${s.name.replace(/"/g, "&quot;")}">${s.cls ? s.name + " (" + s.cls + ")" : s.name}</option>`).join("");
+  }
+
+  if (roster.length > 0) {
+    if (noteEl) {
+      noteEl.innerHTML = `✓ Đang áp dụng <strong>${roster.length}</strong> học sinh cố định trong danh sách — nhập sai hoặc gõ tên lạ sẽ không thể bắt đầu làm bài.`;
+      noteEl.style.color = "#1e3a8a";
+    }
+    if (errName) {
+      errName.textContent = "Họ tên không khớp với danh sách lớp đã cố định. Vui lòng nhập/chọn đúng họ tên.";
+    }
+  } else {
+    if (noteEl) {
+      noteEl.textContent = "Chế độ kiểm tra họ tên cơ bản (chưa cố định danh sách riêng). Giáo viên có thể nhập danh sách lớp trong mục Giáo viên.";
+      noteEl.style.color = "#475569";
+    }
+    if (errName) {
+      errName.textContent = "Vui lòng nhập đầy đủ họ và tên thí sinh.";
+    }
+  }
+}
+
+function openRosterModal() {
+  let raw = "";
+  try {
+    const saved = localStorage.getItem(ROSTER_STORAGE_KEY);
+    raw = saved !== null ? saved : DEFAULT_ROSTER_LINES.join("\n");
+  } catch (e) {
+    raw = DEFAULT_ROSTER_LINES.join("\n");
+  }
+  document.getElementById("roster-textarea").value = raw;
+  document.getElementById("roster-modal").classList.remove("hidden");
+}
+
+function closeRosterModal() {
+  document.getElementById("roster-modal").classList.add("hidden");
+}
+
+function saveRosterFromModal() {
+  const raw = document.getElementById("roster-textarea").value;
+  const parsed = parseRosterText(raw);
+  try {
+    localStorage.setItem(ROSTER_STORAGE_KEY, raw);
+  } catch (e) {}
+  applyRosterToUI();
+  closeRosterModal();
+  showToast(parsed.length > 0
+    ? `Đã cố định ${parsed.length} học sinh trong danh sách!`
+    : "Đã gỡ danh sách cố định (chuyển về nhập tên tự do).");
+}
+
+function resetDefaultRoster() {
+  document.getElementById("roster-textarea").value = DEFAULT_ROSTER_LINES.join("\n");
+}
+
 (function init() {
+  applyRosterToUI();
   try {
     const savedName = localStorage.getItem("toan11_student_name");
     const savedClass = localStorage.getItem("toan11_student_class");
-    if (savedName) document.getElementById("inp-name").value = savedName;
+    if (savedName && matchStudentInRoster(savedName)) {
+      document.getElementById("inp-name").value = savedName;
+    }
     if (savedClass) document.getElementById("inp-class").value = savedClass;
   } catch (e) {}
   renderDraftBanner();

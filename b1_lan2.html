@@ -1104,6 +1104,139 @@ document.addEventListener("dragstart", (e) => {
   e.preventDefault();
 });
 
+
+
+/* ============================================================================
+   HỆ THỐNG CHỐNG CHIA MÀN HÌNH ĐIỆN THOẠI 2 LỚP (2-LAYER SPLIT-SCREEN GUARD)
+   ============================================================================ */
+let isSplitScreenActive = false;
+let splitScreenStamp = 0;
+let splitSustainedTimer = null;
+let baselineMaxViewportH = 0;
+let baselineMaxViewportW = 0;
+
+function isSoftKeyboardLikelyOpen(vw, vh, sh) {
+  // Khi gõ vào ô input ở Phần III, bàn phím ảo trên điện thoại làm chiều cao giảm nhưng chiều rộng giữ nguyên
+  // và người dùng đang tập trung vào một ô INPUT/TEXTAREA.
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  const isTypingField = activeTag === "INPUT" || activeTag === "TEXTAREA";
+  return Boolean(isTypingField && sh > 0 && vh > sh * 0.35 && vh < sh * 0.72);
+}
+
+function detectLayer1ViewportGeometry() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+  const sw = (window.screen && window.screen.width) || 0;
+  const sh = (window.screen && window.screen.height) || 0;
+  const availH = (window.screen && window.screen.availHeight) || sh;
+  const availW = (window.screen && window.screen.availWidth) || sw;
+
+  const vv = window.visualViewport;
+  const vvH = vv ? vv.height : vh;
+  const vvW = vv ? vv.width : vw;
+  const vvScale = vv && vv.scale ? vv.scale : 1;
+
+  // Cập nhật kích thước khung nhìn đầy đủ lớn nhất đã ghi nhận trong phiên làm bài
+  if (!isSplitScreenActive && !isSoftKeyboardLikelyOpen(vw, vh, sh)) {
+    if (vh > baselineMaxViewportH) baselineMaxViewportH = vh;
+    if (vw > baselineMaxViewportW) baselineMaxViewportW = vw;
+  }
+
+  const refH = Math.max(availH, sh, baselineMaxViewportH);
+  const refW = Math.max(availW, sw, baselineMaxViewportW);
+
+  // Tỉ lệ khung hình bất thường trên điện thoại dọc (bị nén theo chiều dọc khi chia đôi màn hình)
+  const isNarrowDevice = (sw > 0 && sw <= 600) || (vw > 0 && vw <= 600);
+  const portraitRatio = vvW > 0 ? (vvH / vvW) : 1.5;
+  const compressedPortrait = isNarrowDevice && vvW > 0 && vvH > 0 && (
+    (refH > 0 && vvH < refH * 0.68) ||
+    (refH > 0 && vh < refH * 0.68) ||
+    portraitRatio < 1.05
+  );
+
+  // Trên máy tính / máy tính bảng: chiều rộng hoặc chiều cao bị thu hẹp mạnh
+  const landscapeSplit = !isNarrowDevice && (
+    (refW > 0 && vw > 0 && vw < refW * 0.68) ||
+    (refW > 0 && vvW > 0 && vvW < refW * 0.68) ||
+    (refH > 0 && vh > 0 && vh < refH * 0.60)
+  );
+
+  if (isSoftKeyboardLikelyOpen(vw, vh, sh) && !document.hidden) {
+    return { suspicious: false, reason: "" };
+  }
+
+  if (compressedPortrait) {
+    return { suspicious: true, reason: "Chia đôi màn hình điện thoại (thu hẹp khung nhìn dọc)" };
+  }
+  if (landscapeSplit) {
+    return { suspicious: true, reason: "Chia đôi màn hình / thu nhỏ cửa sổ làm bài" };
+  }
+  if (vvScale > 1.35) {
+    return { suspicious: true, reason: "Phóng to/thu nhỏ khung nhìn bất thường" };
+  }
+  return { suspicious: false, reason: "" };
+}
+
+function applyLayer1Shield(suspicious) {
+  const shield = document.getElementById("privacy-shield");
+  if (!shield) return;
+  if (suspicious) {
+    shield.classList.remove("hidden");
+  } else if (!document.hidden && document.hasFocus() && !isSplitScreenActive) {
+    shield.classList.add("hidden");
+  }
+}
+
+function commitLayer2Violation(reason) {
+  if (!isExamActive() || isSystemDialogOpen) return;
+  const now = Date.now();
+  if (isSplitScreenActive || (now - splitScreenStamp) < 1200) return;
+  isSplitScreenActive = true;
+  splitScreenStamp = now;
+  registerViolation(reason, true);
+}
+
+function checkSplitScreenOrWindowResize() {
+  if (!isExamActive() || isSystemDialogOpen) return;
+
+  // LỚP 1: Kiểm tra hình học khung nhìn & che màn hình tức thì khi phát hiện chia đôi
+  const l1 = detectLayer1ViewportGeometry();
+  applyLayer1Shield(l1.suspicious);
+
+  // LỚP 2: Xác nhận trạng thái chia đôi màn hình kéo dài hoặc mất tiêu điểm khi đang thu hẹp
+  if (l1.suspicious) {
+    if (!document.hasFocus() || document.hidden) {
+      commitLayer2Violation(l1.reason);
+      return;
+    }
+    if (!splitSustainedTimer) {
+      splitSustainedTimer = setTimeout(() => {
+        splitSustainedTimer = null;
+        if (!isExamActive() || isSystemDialogOpen) return;
+        const recheck = detectLayer1ViewportGeometry();
+        if (recheck.suspicious) {
+          commitLayer2Violation(recheck.reason);
+        }
+      }, 650);
+    }
+  } else {
+    if (splitSustainedTimer) {
+      clearTimeout(splitSustainedTimer);
+      splitSustainedTimer = null;
+    }
+    isSplitScreenActive = false;
+  }
+}
+
+window.addEventListener("resize", checkSplitScreenOrWindowResize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", checkSplitScreenOrWindowResize);
+  window.visualViewport.addEventListener("scroll", checkSplitScreenOrWindowResize);
+}
+setInterval(() => {
+  if (isExamActive()) checkSplitScreenOrWindowResize();
+}, 900);
+
 /* ==================== GRADING & AUTO-SAVE ==================== */
 function getAnsweredCount(ansObj) {
   const a = ansObj || userAns;
@@ -1487,6 +1620,7 @@ function startExam() {
   renderNavDots();
   updateProgress();
   saveDraft();
+  checkSplitScreenOrWindowResize();
   startTimer();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

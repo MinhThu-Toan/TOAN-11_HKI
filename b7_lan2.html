@@ -562,7 +562,7 @@
       <h1 class="school-title">Đề Kiểm Tra Thử HKI Lần 2 — Lớp B7 (Toán 11)</h1>
     </div>
     <div class="header-right">
-      <div id="hdr-window-badge" class="badge-year">Giờ làm bài: 13:50 – 14:40 (08/12/2026)</div>
+      <div id="hdr-window-badge" class="badge-year">Giờ làm bài: 15:35 – 16:25 (08/12/2026)</div>
       <button type="button" class="btn-teacher-top" onclick="openTeacherAccess()">Giáo viên / Xuất Excel</button>
     </div>
   </div>
@@ -573,7 +573,7 @@
   <div id="schedule-banner" class="schedule-banner waiting">
     <div>
       <span id="sch-title" class="schedule-title">Đang kiểm tra khung giờ làm bài...</span>
-      <span id="sch-sub" class="schedule-sub">Thời gian mở đề: 13:50 – 14:40 ngày 08/12/2026 (50 phút)</span>
+      <span id="sch-sub" class="schedule-sub">Thời gian mở đề: 15:35 – 16:25 ngày 08/12/2026 (50 phút)</span>
     </div>
     <div id="sch-clock" class="schedule-clock">--:--:--</div>
   </div>
@@ -598,7 +598,7 @@
         <h2>ĐỀ KIỂM TRA THỬ HKI LẦN 2 — LỚP B7</h2>
         <p>Môn: Toán 11 • Cấu trúc 3 phần chuẩn (22 câu hỏi — Thang điểm 10,00)</p>
         <div class="hero-pills">
-          <span class="hero-pill">Khung giờ: 13:50 – 14:40 (08/12/2026)</span>
+          <span class="hero-pill">Khung giờ: 15:35 – 16:25 (08/12/2026)</span>
           <span class="hero-pill">Thời lượng: 50 phút</span>
           <span class="hero-pill">Phần I: 12 câu (3,0đ)</span>
           <span class="hero-pill">Phần II: 4 câu Đ/S (4,0đ)</span>
@@ -630,7 +630,7 @@
       </div>
 
       <div class="anticheat-notice">
-        <strong>Quy chế làm bài:</strong> Hệ thống chỉ mở cổng làm bài từ <strong>13:50 đến 14:40 ngày 08/12/2026</strong>, tự động khóa và thu bài đúng <strong>14:40</strong>. Khóa sao chép đề, phủ watermark cá nhân chống chụp ảnh và <strong>tự động nộp bài nếu rời màn hình/chuyển tab đến lần thứ 3</strong>.
+        <strong>Quy chế làm bài:</strong> Hệ thống chỉ mở cổng làm bài từ <strong>15:35 đến 16:25 ngày 08/12/2026</strong>, tự động khóa và thu bài đúng <strong>16:25</strong>. Khóa sao chép đề, phủ watermark cá nhân chống chụp ảnh và <strong>tự động nộp bài nếu rời màn hình/chuyển tab đến lần thứ 3</strong>.
       </div>
 
       <button id="btn-start" type="button" class="btn-primary" onclick="startExam()">BẮT ĐẦU LÀM BÀI</button>
@@ -809,8 +809,8 @@
    CẤU HÌNH THỜI GIAN MỞ ĐỀ & KẾT NỐI
    ============================================================================ */
 const EXAM_SCHEDULE = {
-  startTime: "2026-12-08T13:50:00+07:00", // 13h50 ngày 8/12/2026 (Giờ Việt Nam)
-  endTime:   "2026-12-08T14:40:00+07:00"  // 14h40 ngày 8/12/2026 (Giờ Việt Nam)
+  startTime: "2026-12-08T15:35:00+07:00", // 15h35 ngày 8/12/2026 (Giờ Việt Nam)
+  endTime:   "2026-12-08T16:25:00+07:00"  // 16h25 ngày 8/12/2026 (Giờ Việt Nam)
 };
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIEKKbMG0yN9tBGHgwUTjFj-U_D-aMggQ4JKmBlbICPdzdGSBvofOyxFQVu16VzwpspA/exec";
@@ -1390,11 +1390,11 @@ function buildExamInstance(rawExam, doShuffle) {
 function startExam() {
   const st = getScheduleState();
   if (st.status === "waiting") {
-    showToast("Chưa đến giờ mở đề (13:50 ngày 08/12/2026)!");
+    showToast("Chưa đến giờ mở đề (15:35 ngày 08/12/2026)!");
     return;
   }
   if (st.status === "closed") {
-    showToast("Đã hết giờ làm bài (14:40 ngày 08/12/2026)!");
+    showToast("Đã hết giờ làm bài (16:25 ngày 08/12/2026)!");
     return;
   }
 
@@ -1454,7 +1454,7 @@ function startExam() {
   };
   submitted = false;
   startTimestamp = Date.now();
-  // Hard-capped at 14:40 on 08/12/2026 for students (50 mins window)
+  // Hard-capped at 16:25 on 08/12/2026 for students (50 mins window)
   endTimestamp = isTeacherTestMode ? (startTimestamp + st.durationMs) : st.endMs;
   secondsLeft = Math.max(1, Math.floor((endTimestamp - startTimestamp) / 1000));
 
@@ -1788,9 +1788,9 @@ function gradeExam(reason) {
     timeSuffix = ` (Tự nộp: rời tab ${MAX_TAB_LEAVES} lần)`;
     alertText = `Hệ thống đã tự động khóa đề và thu bài vì bạn rời màn hình làm bài đến lần thứ ${MAX_TAB_LEAVES}!`;
   } else if (reason === "timeout" || reason === "timeout_closed") {
-    statusLabel = "Hết giờ tự động nộp (14:40)";
+    statusLabel = "Hết giờ tự động nộp (16:25)";
     timeSuffix = " (Hết giờ tự nộp)";
-    alertText = "Đã đến 14:40 — hết thời gian làm bài. Hệ thống tự động thu bài và chấm điểm.";
+    alertText = "Đã đến 16:25 — hết thời gian làm bài. Hệ thống tự động thu bài và chấm điểm.";
   }
 
   activeExam.p1.forEach((item, idx) => {
